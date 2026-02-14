@@ -1,0 +1,43 @@
+Starting HTTP server with data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data"
+Executable path: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\tauri-prompt-card.exe"
+Executable directory: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release"
+Initial dist_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\dist"
+dist_dir does not exist, searching parent directories
+  Checking level 0: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\dist"
+  Checking level 1: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\dist"
+  Checking level 2: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\dist"
+  Checking level 3: "C:\\dev\\sd1\\tauri-prompt-card\\dist"
+  Found dist_dir at level 3
+Using dist directory: "C:\\dev\\sd1\\tauri-prompt-card\\dist"
+API request: GET /api/character_cards (data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data")
+Starting URL match for: '/api/character_cards'
+Handling character_cards request
+GET character_cards from: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data\\character_cards.json"
+Character cards loaded successfully, length: 445
+Sending response
+API request: GET /api/tag_library (data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data")
+Starting URL match for: '/api/tag_library'
+Handling tag_library request
+Reading file: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data\\tag_library.json"
+File content loaded successfully
+Sending response
+API request: GET /api/tags (data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data")
+Starting URL match for: '/api/tags'
+Handling tags request
+Reading tags from: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data\\tags.json"
+Tags loaded successfully
+Sending response
+API request: GET /api/character_cards (data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data")
+Starting URL match for: '/api/character_cards'
+Handling character_cards request
+GET character_cards from: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data\\character_cards.json"
+Character cards loaded successfully, length: 445
+Sending response
+API request: POST /api/tag_library (data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data")
+Starting URL match for: '/api/tag_library'
+Handling tag_library request
+Sending response
+API request: POST /api/tags (data_dir: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data")
+Starting URL match for: '/api/tags'
+Handling tags request
+Sending response

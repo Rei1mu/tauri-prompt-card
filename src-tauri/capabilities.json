@@ -1,0 +1,8 @@
+{
+  "$schema": "https://tauri.app/schemas/desktop-capabilities.json",
+  "identifier": "app",
+  "description": "应用程序的基本权限",
+  "permissions": [
+    "core:default"
+  ]
+}

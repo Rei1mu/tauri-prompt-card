@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ComfyUI提示词标签分类工具，帮助用户管理和分类AI绘画提示词标签">
+    <meta name="keywords" content="ComfyUI, 提示词, 标签分类, AI绘画, Stable Diffusion">
+    <meta name="author" content="ComfyUI Tag Classifier">
+    <meta http-equiv="Content-Language" content="zh-CN">
+    <title>ComfyUI 提示词标签分类器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-section h2 {
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-size: 14px;
+            resize: vertical;
+            font-family: 'Consolas', monospace;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #7b2cbf, #5a189a);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(123, 44, 191, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757, #c0392b);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .tags-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tag-column {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tag-column.person {
+            border: 2px solid #00d4ff;
+        }
+
+        .tag-column.non-person {
+            border: 2px solid #7b2cbf;
+        }
+
+        .tag-column.lora {
+            border: 2px solid #ff6b6b;
+        }
+
+        .tag-column.action {
+            border: 2px solid #4ecdc4;
+        }
+
+        .tag-column h2 {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tag-column.person h2 {
+            color: #00d4ff;
+        }
+
+        .tag-column.non-person h2 {
+            color: #fff;
+        }
+
+        .tag-column.lora h2 {
+            color: #ff6b6b;
+        }
+
+        .tag-column.action h2 {
+            color: #4ecdc4;
+        }
+
+        .tag-count {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 150px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-person {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 153, 204, 0.2));
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+        }
+
+        .tag-person:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.4), rgba(0, 153, 204, 0.4));
+            transform: scale(1.05);
+        }
+
+        .tag-non-person {
+            background: linear-gradient(135deg, rgba(123, 44, 191, 0.2), rgba(90, 24, 154, 0.2));
+            border: 1px solid #7b2cbf;
+            color: #fff;
+        }
+
+        .tag-non-person:hover {
+            background: linear-gradient(135deg, rgba(123, 44, 191, 0.4), rgba(90, 24, 154, 0.4));
+            transform: scale(1.05);
+        }
+
+        .tag-uncategorized {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #666;
+            color: #aaa;
+        }
+
+        .tag-uncategorized:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tag-lora {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 82, 82, 0.2));
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .tag-lora:hover {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.4), rgba(255, 82, 82, 0.4));
+            transform: scale(1.05);
+        }
+
+        .tag-action {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.2), rgba(64, 184, 175, 0.2));
+            border: 1px solid #4ecdc4;
+            color: #4ecdc4;
+        }
+
+        .tag-action:hover {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.4), rgba(64, 184, 175, 0.4));
+            transform: scale(1.05);
+        }
+
+        .tag-character {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 193, 7, 0.2));
+            border: 1px solid #ffd700;
+            color: #ffd700;
+        }
+
+        .tag-character:hover {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.4), rgba(255, 193, 7, 0.4));
+            transform: scale(1.05);
+        }
+
+        .tag.selected {
+            box-shadow: 0 0 0 3px #fff, 0 0 10px rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        .tag .remove-btn {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 71, 87, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #ff4757;
+            transition: all 0.2s ease;
+        }
+
+        .tag .remove-btn:hover {
+            background: #ff4757;
+            color: #fff;
+        }
+
+        .output-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .output-section h2 {
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+
+        .output-group {
+            margin-bottom: 20px;
+        }
+
+        .output-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #aaa;
+        }
+
+        .output-group.person label {
+            color: #00d4ff;
+        }
+
+        .output-group.non-person label {
+            color: #fff;
+        }
+
+        .output-group.lora label {
+            color: #ff6b6b;
+        }
+
+        .output-group.action label {
+            color: #4ecdc4;
+        }
+
+        .output-group.character label {
+            color: #ffd700;
+        }
+
+        .output-text {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Consolas', monospace;
+            word-break: break-all;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .instructions h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            padding: 8px 0;
+            color: #aaa;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .instructions li:last-child {
+            border-bottom: none;
+        }
+
+        .server-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .server-info h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .server-info ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .server-info li {
+            padding: 8px 0;
+            color: #aaa;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .server-info li:last-child {
+            border-bottom: none;
+        }
+
+        .server-info a {
+            color: #00d4ff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .server-info a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .page-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sidebar {
+            width: 350px;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar h2 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-actions .btn {
+            width: 100%;
+            margin: 0;
+        }
+
+        .sidebar.hidden {
+            display: none;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #7b2cbf, #5a189a);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(123, 44, 191, 0.6);
+        }
+
+        .character-card-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+            margin-bottom: 30px;
+        }
+
+        .character-card-section.full-width {
+            min-height: 700px;
+        }
+
+        .character-card-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: calc(100vh - 200px);
+            margin-bottom: 30px;
+        }
+
+        .character-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .character-card-header h2 {
+            margin: 0;
+            color: #00d4ff;
+        }
+
+        .character-card-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .character-card-search input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .character-card-search input[type="text"]:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .character-card-search select {
+            min-width: 150px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .character-card-search select:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        .character-card-search select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .character-card-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .character-card-actions .btn {
+            width: 100%;
+            margin: 0;
+        }
+
+        .character-card-list {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-grow: 1;
+            min-height: auto;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .character-cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .character-card-category-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .category-title {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .category-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .category-header-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .category-header-info {
+            flex: 1;
+        }
+
+        .category-header-info h3 {
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        .category-header-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        .character-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .character-card-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .character-card-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .character-card-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .character-card-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .character-card-desc {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+            max-height: 50px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .character-card-tags {
+            font-size: 0.75em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .character-card-actions-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .character-card-actions-btns .btn {
+            flex: 1;
+            min-width: 80px;
+            font-size: 0.85em;
+            padding: 8px 12px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .category-list {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .category-list h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+        }
+
+        .categories-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .category-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .category-item-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .category-item-name {
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        .category-item-desc {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+            max-height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .category-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .category-item-actions .btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .character-tags-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .character-tags-preview .tag {
+            font-size: 0.75em;
+            padding: 4px 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .page-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                min-width: unset;
+                position: relative;
+                top: unset;
+                order: -1;
+            }
+            
+            .character-card-section {
+                min-height: 400px;
+            }
+            
+            .character-card-content {
+                min-height: 400px;
+            }
+            
+            .character-card-actions {
+                flex-direction: row;
+            }
+            
+            .character-card-actions .btn {
+                flex: 1;
+            }
+            
+            .character-cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .category-header {
+                flex-direction: column;
+            }
+            
+            .category-header-image {
+                width: 100%;
+                height: 120px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tags-section {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .character-card-actions {
+                flex-direction: column;
+            }
+            
+            .character-card-actions .btn {
+                width: 100%;
+            }
+            
+            .character-cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: fixed;
+                right: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 999;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.hidden {
+                transform: translateX(100%);
+            }
+            
+            .sidebar:not(.hidden) {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="切换侧边栏">☰</button>
+    <div class="page-container">
+        <div class="main-content">
+            <!-- 标签分类器部分 -->
+            <div id="tagClassifierSection">
+                <h1 data-i18n="title">ComfyUI 提示词标签分类器</h1>
+
+                <div class="input-section">
+                    <h2 data-i18n="inputPrompt">输入提示词</h2>
+                    <textarea id="promptInput" data-i18n-placeholder="promptPlaceholder" placeholder="在此粘贴你的 ComfyUI 提示词，例如：
+masterpiece, best quality, 1girl, solo, long hair, blue eyes, beautiful detailed face, detailed eyes, cinematic lighting, 8k, highly detailed"></textarea>
+                    <div>
+                        <button class="btn btn-secondary" onclick="parsePrompt()" data-i18n="parsePrompt">解析提示词</button>
+                        <button class="btn btn-secondary" onclick="exportHistory()" data-i18n="exportHistory">导出历史</button>
+                        <button class="btn btn-secondary" onclick="importHistory()" data-i18n="importHistory">导入历史</button>
+                        <button class="btn btn-secondary" onclick="clearAll()" data-i18n="clearAll">清空全部</button>
+                        <button class="btn btn-secondary" onclick="copyAllOutput()" data-i18n="copyAllOutput">复制全部</button>
+                    </div>
+                    <div id="moveToSection" style="margin-top: 15px; display: none;">
+                        <h3 data-i18n="moveSelected">移动选中的标签到:</h3>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" onclick="moveSelectedTags('non-person')" data-i18n="nonPersonTags">非人物</button>
+                            <button class="btn btn-secondary" onclick="moveSelectedTags('person')" data-i18n="personTags">人物</button>
+                            <button class="btn btn-secondary" onclick="moveSelectedTags('character')" data-i18n="characterTags">角色</button>
+                            <button class="btn btn-secondary" onclick="moveSelectedTags('lora')" data-i18n="loraTags">Lora</button>
+                            <button class="btn btn-secondary" onclick="moveSelectedTags('action')" data-i18n="actionTags">动作</button>
+                            <button class="btn btn-secondary" onclick="moveSelectedTags('uncategorized')" data-i18n="uncategorizedTags">未分类</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tag-column" style="margin-bottom: 30px;">
+                    <h2>
+                        <span data-i18n="uncategorizedTags">未分类标签</span>
+                        <span class="tag-count" id="uncategorizedCount">0</span>
+                    </h2>
+                    <div class="tag-list" id="uncategorizedTags"></div>
+                </div>
+
+                <div class="tags-section">
+                    <div class="tag-column non-person">
+                        <h2>
+                            <span data-i18n="nonPersonTags">非人物标签</span>
+                            <span class="tag-count" id="nonPersonCount">0</span>
+                        </h2>
+                        <div class="tag-list" id="nonPersonTags"></div>
+                    </div>
+                    <div class="tag-column person">
+                        <h2>
+                            <span data-i18n="personTags">人物标签</span>
+                            <span class="tag-count" id="personCount">0</span>
+                        </h2>
+                        <div class="tag-list" id="personTags"></div>
+                    </div>
+                    <div class="tag-column character">
+                        <h2>
+                            <span data-i18n="characterTags">角色标签</span>
+                            <span class="tag-count" id="characterCount">0</span>
+                        </h2>
+                        <div class="tag-list" id="characterTags"></div>
+                    </div>
+                    <div class="tag-column action">
+                        <h2>
+                            <span data-i18n="actionTags">动作标签</span>
+                            <span class="tag-count" id="actionCount">0</span>
+                        </h2>
+                        <div class="tag-list" id="actionTags"></div>
+                    </div>
+                </div>
+
+                <div class="tags-section">
+                    <div class="tag-column lora">
+                        <h2>
+                            <span data-i18n="loraTags">Lora标签</span>
+                            <span class="tag-count" id="loraCount">0</span>
+                        </h2>
+                        <div class="tag-list" id="loraTags"></div>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <h2 data-i18n="outputSection">分类输出</h2>
+                    <div style="margin-top: 20px;">
+                        <div class="output-group non-person">
+                            <label data-i18n="nonPersonOutput">非人物提示词:</label>
+                            <div class="output-text" id="nonPersonOutput">-</div>
+                        </div>
+                        <div class="output-group person">
+                            <label data-i18n="personOutput">人物提示词:</label>
+                            <div class="output-text" id="personOutput">-</div>
+                        </div>
+                        <div class="output-group character">
+                            <label data-i18n="characterOutput">角色提示词:</label>
+                            <div class="output-text" id="characterOutput">-</div>
+                        </div>
+                        <div class="output-group action">
+                            <label data-i18n="actionOutput">动作提示词:</label>
+                            <div class="output-text" id="actionOutput">-</div>
+                        </div>
+                        <div class="output-group lora">
+                            <label data-i18n="loraOutput">Lora提示词:</label>
+                            <div class="output-text" id="loraOutput">-</div>
+                        </div>
+                        <div class="output-group" style="margin-top: 20px;">
+                            <label data-i18n="allOutput">全部输出:</label>
+                            <div class="output-text" id="allOutput" style="white-space: pre-wrap;">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 角色卡内容区域 -->
+            <div id="characterCardContent" class="character-card-content" style="display: none;">
+                <div class="character-card-header">
+                    <h2 data-i18n="characterCard">角色卡管理</h2>
+                    <button class="btn btn-secondary" onclick="showTagClassifier()" data-i18n="backToClassifier">返回标签分类器</button>
+                </div>
+                
+                <div class="character-card-search">
+                    <input type="text" id="characterCardSearch" placeholder="搜索角色卡..." oninput="searchCharacterCards()">
+                    <select id="categoryFilter" onchange="filterCharacterCards()">
+                        <option value="">全部分类</option>
+                    </select>
+                </div>
+                
+                <div id="characterCardList" class="character-card-list">
+                    <div id="characterCardsContainer" class="character-cards-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <h2 data-i18n="characterCard">角色卡管理</h2>
+            <div class="sidebar-actions">
+                <button class="btn btn-primary" onclick="showSaveCharacterCardDialog()" data-i18n="saveCharacterCard">保存角色卡</button>
+                <button class="btn btn-secondary" onclick="showCharacterCardList()" data-i18n="loadCharacterCard">加载角色卡</button>
+                <button class="btn btn-secondary" onclick="showCategoryManager()" data-i18n="manageCategories">管理分类</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="saveCharacterCardDialog" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeSaveCharacterCardDialog()">&times;</span>
+            <h2 data-i18n="saveCharacterCard">保存角色卡</h2>
+            <div class="form-group">
+                <label data-i18n="characterName">角色名称:</label>
+                <input type="text" id="characterName" placeholder="输入角色名称">
+            </div>
+            <div class="form-group">
+                <label data-i18n="characterDescription">角色描述:</label>
+                <textarea id="characterDescription" placeholder="输入角色描述" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label data-i18n="characterImage">角色图片:</label>
+                <input type="file" id="characterImage" accept="image/*">
+                <div id="imagePreview" class="image-preview"></div>
+            </div>
+            <div class="form-group">
+                <label data-i18n="characterCategory">角色分类:</label>
+                <select id="characterCategory">
+                    <option value="">不分类</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label data-i18n="characterTags">包含标签:</label>
+                <div id="characterTagsPreview" class="character-tags-preview"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveCharacterCard()" data-i18n="save">保存</button>
+            <button class="btn btn-secondary" onclick="closeSaveCharacterCardDialog()" data-i18n="cancel">取消</button>
+        </div>
+    </div>
+
+    <div id="categoryManagerDialog" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="close-modal" onclick="closeCategoryManager()">&times;</span>
+            <h2 data-i18n="manageCategories">管理分类</h2>
+            <div class="form-group">
+                <label data-i18n="categoryName">分类名称:</label>
+                <input type="text" id="categoryName" placeholder="输入分类名称">
+            </div>
+            <div class="form-group">
+                <label data-i18n="categoryDescription">分类描述:</label>
+                <textarea id="categoryDescription" placeholder="输入分类描述" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label data-i18n="categoryImage">分类图片:</label>
+                <input type="file" id="categoryImage" accept="image/*">
+                <div id="categoryImagePreview" class="image-preview"></div>
+            </div>
+            <div class="form-group">
+                <button class="btn btn-primary" onclick="saveCategory()" data-i18n="save">保存分类</button>
+                <button class="btn btn-secondary" onclick="clearCategoryForm()" data-i18n="clear">清空</button>
+            </div>
+            <div class="category-list">
+                <h3 data-i18n="existingCategories">已有分类</h3>
+                <div id="categoriesContainer" class="categories-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:4174'; // 后端服务器端口
+        const i18n = {  
+            zh: {
+                pleaseEnterPrompt: '请输入提示词',
+                confirmClearAll: '确定要清空所有标签吗?',
+                confirmUnclassify: '取消 "{tag}" 的分类?\n\n确定 = 是\n取消 = 否',
+                confirmClassify: '将 "{tag}" 分类为:\n\n确定 = 人物标签\n取消 = 非人物标签',
+                alertParseSuccess: '解析成功!',
+                alertExportSuccess: '历史记录导出成功!',
+                alertImportSuccess: '历史记录导入成功!',
+                alertInvalidFormat: '文件格式不正确!',
+                alertParseError: '解析文件失败: {error}',
+                emptyState: '暂无标签',
+                characterCard: '角色卡管理',
+                saveCharacterCard: '保存角色卡',
+                loadCharacterCard: '加载角色卡',
+                savedCharacterCards: '已保存的角色卡',
+                backToClassifier: '返回标签分类器',
+                close: '关闭',
+                characterName: '角色名称',
+                characterDescription: '角色描述',
+                characterImage: '角色图片',
+                characterCategory: '角色分类',
+                characterTags: '包含标签',
+                save: '保存',
+                cancel: '取消',
+                load: '加载',
+                delete: '删除',
+                refresh: '刷新',
+                confirmDeleteCard: '确定要删除角色卡 "{name}" 吗?',
+                alertSaveSuccess: '角色卡保存成功!',
+                alertDeleteSuccess: '角色卡删除成功!',
+                alertLoadSuccess: '角色卡加载成功!',
+                alertEnterName: '请输入角色名称!',
+                alertNoCards: '暂无保存的角色卡',
+                moveSelected: '移动选中的标签到:',
+                manageCategories: '管理分类',
+                categoryName: '分类名称',
+                categoryDescription: '分类描述',
+                categoryImage: '分类图片',
+                saveCategory: '保存分类',
+                existingCategories: '已有分类',
+                clear: '清空'
+            },
+            en: {
+                pleaseEnterPrompt: 'Please enter prompt',
+                confirmClearAll: 'Are you sure you want to clear all tags?',
+                confirmUnclassify: 'Unclassify "{tag}"?\n\nOK = Yes\nCancel = No',
+                confirmClassify: 'Classify "{tag}" as:\n\nOK = Person Tags\nCancel = Non-Person Tags',
+                alertParseSuccess: 'Parse successful!',
+                alertExportSuccess: 'History exported successfully!',
+                alertImportSuccess: 'History imported successfully!',
+                alertInvalidFormat: 'Invalid file format!',
+                alertParseError: 'Failed to parse file: {error}',
+                emptyState: 'No tags',
+                characterCard: 'Character Card Manager',
+                saveCharacterCard: 'Save Character Card',
+                loadCharacterCard: 'Load Character Card',
+                savedCharacterCards: 'Saved Character Cards',
+                backToClassifier: 'Back to Tag Classifier',
+                close: 'Close',
+                characterName: 'Character Name',
+                characterDescription: 'Character Description',
+                characterImage: 'Character Image',
+                characterCategory: 'Character Category',
+                characterTags: 'Included Tags',
+                save: 'Save',
+                cancel: 'Cancel',
+                load: 'Load',
+                delete: 'Delete',
+                refresh: 'Refresh',
+                confirmDeleteCard: 'Are you sure you want to delete character card "{name}"?',
+                alertSaveSuccess: 'Character card saved successfully!',
+                alertDeleteSuccess: 'Character card deleted successfully!',
+                alertLoadSuccess: 'Character card loaded successfully!',
+                alertEnterName: 'Please enter character name!',
+                alertNoCards: 'No saved character cards',
+                moveSelected: 'Move selected tags to:',
+                manageCategories: 'Manage Categories',
+                categoryName: 'Category Name',
+                categoryDescription: 'Category Description',
+                categoryImage: 'Category Image',
+                saveCategory: 'Save Category',
+                existingCategories: 'Existing Categories',
+                clear: 'Clear'
+            }
+        };
+
+        let currentLang = 'zh';
+
+        function t(key, params = {}) {
+            let text = i18n[currentLang][key] || i18n['zh'][key] || key;
+            for (const [k, v] of Object.entries(params)) {
+                text = text.replace(`{${k}}`, v);
+            }
+            return text;
+        }
+
+        function openUrl(event, url) {
+            // 回退到默认行为，不使用 Tauri 的 shell.open
+            return true;
+        }
+
+        function detectLanguage() {
+            const lang = document.documentElement.lang || navigator.language || 'zh';
+            currentLang = lang.startsWith('zh') ? 'zh' : 'en';
+        }
+
+        detectLanguage();
+
+        let personTags = [];
+        let nonPersonTags = [];
+        let characterTags = [];
+        let loraTags = [];
+        let actionTags = [];
+        let uncategorizedTags = [];
+        let selectedTags = new Set();
+        let tagLibrary = {};
+
+        async function loadTagLibrary() {
+            try {
+                const response = await fetch(`${API_BASE}/api/tag_library`);
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.error('加载标签库失败:', e);
+            }
+            return {};
+        }
+
+        async function saveTagLibrary() {
+            try {
+                await fetch(`${API_BASE}/api/tag_library`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(tagLibrary)
+                });
+            } catch (e) {
+                console.error('保存标签库失败:', e);
+            }
+        }
+
+        async function loadCharacterCards() {
+            try {
+                const response = await fetch(`${API_BASE}/api/character_cards`);
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.error('加载角色卡失败:', e);
+            }
+            return [];
+        }
+
+        async function saveCharacterCards(cards) {
+            try {
+                await fetch(`${API_BASE}/api/character_cards`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cards)
+                });
+            } catch (e) {
+                console.error('保存角色卡失败:', e);
+            }
+        }
+
+        function showSaveCharacterCardDialog() {
+            document.getElementById('saveCharacterCardDialog').style.display = 'flex';
+            document.getElementById('characterName').value = '';
+            document.getElementById('characterDescription').value = '';
+            document.getElementById('characterImage').value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('characterCategory').value = '';
+            
+            loadCategories().then(categories => {
+                const categorySelect = document.getElementById('characterCategory');
+                categorySelect.innerHTML = '<option value="">不分类</option>';
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.name;
+                    categorySelect.appendChild(option);
+                });
+            });
+            
+            const allTags = [...personTags, ...nonPersonTags, ...characterTags, ...loraTags, ...actionTags];
+            const preview = document.getElementById('characterTagsPreview');
+            preview.innerHTML = allTags.map(tag => `<span class="tag">${tag}</span>`).join('');
+            
+            document.getElementById('characterImage').onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        document.getElementById('imagePreview').innerHTML = `<img src="${event.target.result}" alt="Preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+        }
+
+        function closeSaveCharacterCardDialog() {
+            document.getElementById('saveCharacterCardDialog').style.display = 'none';
+        }
+
+        async function saveCharacterCard() {
+            const name = document.getElementById('characterName').value.trim();
+            if (!name) {
+                alert(t('alertEnterName'));
+                return;
+            }
+
+            const description = document.getElementById('characterDescription').value.trim();
+            const categoryId = document.getElementById('characterCategory').value;
+            const imagePreview = document.getElementById('imagePreview').querySelector('img');
+            let imageId = '';
+            
+            // 如果有图片预览，上传图片
+            if (imagePreview && imagePreview.src.startsWith('data:image/')) {
+                try {
+                    // 将Base64编码的图片转换为Blob
+                    const response = await fetch(imagePreview.src);
+                    const blob = await response.blob();
+                    
+                    // 上传图片到服务器
+                    const uploadResponse = await fetch(`${API_BASE}/api/upload`, {
+                        method: 'POST',
+                        body: blob
+                    });
+                    
+                    if (uploadResponse.ok) {
+                        const data = await uploadResponse.json();
+                        if (data.success) {
+                            imageId = data.image_id;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Failed to upload image:', error);
+                }
+            } else if (imagePreview) {
+                // 如果图片已经是服务器上的图片，提取图片ID
+                const urlParts = imagePreview.src.split('/api/image/');
+                if (urlParts.length > 1) {
+                    imageId = urlParts[1];
+                }
+            }
+            
+            const card = {
+                id: Date.now().toString(),
+                name: name,
+                description: description,
+                imageId: imageId,
+                categoryId: categoryId,
+                personTags: [...personTags],
+                nonPersonTags: [...nonPersonTags],
+                characterTags: [...characterTags],
+                loraTags: [...loraTags],
+                actionTags: [...actionTags],
+                createdAt: new Date().toISOString()
+            };
+
+            const cards = await loadCharacterCards();
+            cards.push(card);
+            await saveCharacterCards(cards);
+            closeSaveCharacterCardDialog();
+            alert(t('alertSaveSuccess'));
+        }
+
+        function showCharacterCardList() {
+            const tagClassifierSection = document.getElementById('tagClassifierSection');
+            const characterCardContent = document.getElementById('characterCardContent');
+            
+            tagClassifierSection.style.display = 'none';
+            characterCardContent.style.display = 'block';
+            
+            loadCategories().then(categories => {
+                const categoryFilter = document.getElementById('categoryFilter');
+                categoryFilter.innerHTML = '<option value="">全部分类</option>';
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.name;
+                    categoryFilter.appendChild(option);
+                });
+            });
+            
+            renderCharacterCards();
+        }
+
+        function showTagClassifier() {
+            const tagClassifierSection = document.getElementById('tagClassifierSection');
+            const characterCardContent = document.getElementById('characterCardContent');
+            
+            tagClassifierSection.style.display = 'block';
+            characterCardContent.style.display = 'none';
+        }
+
+        function hideCharacterCardList() {
+            // 不再需要隐藏角色卡列表
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.querySelector('.sidebar-toggle');
+            sidebar.classList.toggle('hidden');
+            
+            if (sidebar.classList.contains('hidden')) {
+                toggleBtn.textContent = '→';
+                toggleBtn.title = '显示侧边栏';
+            } else {
+                toggleBtn.textContent = '☰';
+                toggleBtn.title = '隐藏侧边栏';
+            }
+        }
+
+        async function renderCharacterCards() {
+            const cards = await loadCharacterCards();
+            const categories = await loadCategories();
+            const container = document.getElementById('characterCardsContainer');
+            
+            const searchTerm = document.getElementById('characterCardSearch').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            let filteredCards = cards;
+            
+            if (searchTerm) {
+                filteredCards = filteredCards.filter(card => 
+                    card.name.toLowerCase().includes(searchTerm) ||
+                    (card.description && card.description.toLowerCase().includes(searchTerm)) ||
+                    [...card.personTags, ...card.nonPersonTags, ...card.characterTags, ...card.loraTags, ...card.actionTags]
+                        .some(tag => tag.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (categoryFilter) {
+                filteredCards = filteredCards.filter(card => card.categoryId === categoryFilter);
+            }
+            
+            if (filteredCards.length === 0) {
+                container.innerHTML = `<div class="empty-state">${searchTerm || categoryFilter ? '没有找到匹配的角色卡' : t('alertNoCards')}</div>`;
+                return;
+            }
+
+            let html = '';
+
+            const uncategorizedCards = filteredCards.filter(card => !card.categoryId);
+            if (uncategorizedCards.length > 0) {
+                html += '<div class="character-card-category-section"><h3 class="category-title">未分类</h3><div class="character-cards-grid">';
+                html += uncategorizedCards.map(card => {
+                    const allTags = [...card.personTags, ...card.nonPersonTags, ...card.characterTags, ...card.loraTags, ...card.actionTags];
+                    const tagsPreview = allTags.slice(0, 5).join(', ') + (allTags.length > 5 ? '...' + allTags.length : '');
+                    const imageSrc = card.imageId ? `${API_BASE}/api/image/${card.imageId}` : (card.image || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCBmaWxsPSIjMzMzIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZmlsbD0iIzY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==');
+                    
+                    return `
+                        <div class="character-card-item">
+                            <img src="${imageSrc}" class="character-card-image" alt="${card.name}">
+                            <div class="character-card-name">${card.name}</div>
+                            <div class="character-card-desc">${card.description || 'No description'}</div>
+                            <div class="character-card-tags">${tagsPreview}</div>
+                            <div class="character-card-actions-btns">
+                                <button class="btn btn-primary" onclick="loadCharacterCard('${card.id}')">${t('load')}</button>
+                                <button class="btn btn-secondary" onclick="deleteCharacterCard('${card.id}')">${t('delete')}</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                html += '</div></div>';
+            }
+
+            categories.forEach(category => {
+                const categoryCards = filteredCards.filter(card => card.categoryId === category.id);
+                if (categoryCards.length > 0) {
+                    const imageSrc = category.imageId ? `${API_BASE}/api/image/${category.imageId}` : (category.image || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCBmaWxsPSIjMzMzIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZmlsbD0iIzY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==');
+                    html += `
+                        <div class="character-card-category-section">
+                            <div class="category-header">
+                                <img src="${imageSrc}" class="category-header-image" alt="${category.name}">
+                                <div class="category-header-info">
+                                    <h3 class="category-title">${category.name}</h3>
+                                    <p class="category-header-desc">${category.description || ''}</p>
+                                </div>
+                            </div>
+                            <div class="character-cards-grid">
+                    `;
+                    html += categoryCards.map(card => {
+                        const allTags = [...card.personTags, ...card.nonPersonTags, ...card.characterTags, ...card.loraTags, ...card.actionTags];
+                        const tagsPreview = allTags.slice(0, 5).join(', ') + (allTags.length > 5 ? '...' + allTags.length : '');
+                        const cardImageSrc = card.imageId ? `${API_BASE}/api/image/${card.imageId}` : (card.image || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCBmaWxsPSIjMzMzIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZmlsbD0iIzY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==');
+                        
+                        return `
+                            <div class="character-card-item">
+                                <img src="${cardImageSrc}" class="character-card-image" alt="${card.name}">
+                                <div class="character-card-name">${card.name}</div>
+                                <div class="character-card-desc">${card.description || 'No description'}</div>
+                                <div class="character-card-tags">${tagsPreview}</div>
+                                <div class="character-card-actions-btns">
+                                    <button class="btn btn-primary" onclick="loadCharacterCard('${card.id}')">${t('load')}</button>
+                                    <button class="btn btn-secondary" onclick="deleteCharacterCard('${card.id}')">${t('delete')}</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    html += '</div></div>';
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        function searchCharacterCards() {
+            renderCharacterCards();
+        }
+
+        function filterCharacterCards() {
+            renderCharacterCards();
+        }
+
+        async function loadCharacterCard(cardId) {
+            const cards = await loadCharacterCards();
+            const card = cards.find(c => c.id === cardId);
+            
+            if (card) {
+                personTags = [...card.personTags];
+                nonPersonTags = [...card.nonPersonTags];
+                characterTags = [...card.characterTags];
+                loraTags = [...card.loraTags];
+                actionTags = [...card.actionTags];
+                uncategorizedTags = [];
+                
+                await saveHistory();
+                renderTags();
+                hideCharacterCardList();
+                alert(t('alertLoadSuccess'));
+            }
+        }
+
+        async function deleteCharacterCard(cardId) {
+            const cards = await loadCharacterCards();
+            const card = cards.find(c => c.id === cardId);
+            
+            if (card) {
+                // 如果角色卡有图片ID，删除对应的图片文件
+                if (card.imageId) {
+                    try {
+                        await fetch(`${API_BASE}/api/image/${card.imageId}`, {
+                            method: 'DELETE'
+                        });
+                    } catch (error) {
+                        console.error('Failed to delete image:', error);
+                    }
+                }
+                
+                const updatedCards = cards.filter(c => c.id !== cardId);
+                await saveCharacterCards(updatedCards);
+                renderCharacterCards();
+                alert(t('alertDeleteSuccess'));
+            }
+        }
+
+        function showCategoryManager() {
+            document.getElementById('categoryManagerDialog').style.display = 'flex';
+            renderCategories();
+        }
+
+        function closeCategoryManager() {
+            document.getElementById('categoryManagerDialog').style.display = 'none';
+        }
+
+        function clearCategoryForm() {
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryDescription').value = '';
+            document.getElementById('categoryImage').value = '';
+            document.getElementById('categoryImagePreview').innerHTML = '';
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/api/categories`);
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (error) {
+                console.error('Failed to load categories:', error);
+            }
+            return [];
+        }
+
+        async function saveCategories(categories) {
+            try {
+                const response = await fetch(`${API_BASE}/api/categories`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(categories)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('保存分类失败');
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('Failed to save categories:', error);
+                throw error;
+            }
+        }
+
+        async function renderCategories() {
+            const categories = await loadCategories();
+            const container = document.getElementById('categoriesContainer');
+            
+            if (categories.length === 0) {
+                container.innerHTML = `<div class="empty-state">暂无分类</div>`;
+                return;
+            }
+
+            container.innerHTML = categories.map(category => {
+                const imageSrc = category.imageId ? `${API_BASE}/api/image/${category.imageId}` : (category.image || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCBmaWxsPSIjMzMzIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZmlsbD0iIzY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==');
+                
+                return `
+                    <div class="category-item">
+                        <img src="${imageSrc}" class="category-item-image" alt="${category.name}">
+                        <div class="category-item-name">${category.name}</div>
+                        <div class="category-item-desc">${category.description || '无描述'}</div>
+                        <div class="category-item-actions">
+                            <button class="btn btn-primary" onclick="editCategory('${category.id}')">编辑</button>
+                            <button class="btn btn-secondary" onclick="deleteCategory('${category.id}')">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('categoryImage').onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        document.getElementById('categoryImagePreview').innerHTML = `<img src="${event.target.result}" alt="Preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+        }
+
+        async function saveCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            if (!name) {
+                alert('请输入分类名称');
+                return;
+            }
+
+            const description = document.getElementById('categoryDescription').value.trim();
+            const imagePreview = document.getElementById('categoryImagePreview').querySelector('img');
+            let imageId = '';
+            
+            if (imagePreview && imagePreview.src.startsWith('data:image/')) {
+                try {
+                    const response = await fetch(imagePreview.src);
+                    const blob = await response.blob();
+                    
+                    const formData = new FormData();
+                    formData.append('image', blob, 'category-image.png');
+                    
+                    const uploadResponse = await fetch(`${API_BASE}/api/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (uploadResponse.ok) {
+                        const result = await uploadResponse.json();
+                        imageId = result.imageId;
+                    } else {
+                        console.error('Failed to upload image:', await uploadResponse.text());
+                    }
+                } catch (error) {
+                    console.error('Failed to upload image:', error);
+                }
+            }
+
+            try {
+                const categories = await loadCategories();
+                const newCategory = {
+                    id: Date.now().toString(),
+                    name: name,
+                    description: description,
+                    imageId: imageId,
+                    createdAt: new Date().toISOString()
+                };
+                
+                categories.push(newCategory);
+                await saveCategories(categories);
+                clearCategoryForm();
+                await renderCategories();
+                alert('分类保存成功');
+            } catch (error) {
+                console.error('保存分类失败:', error);
+                alert('保存分类失败，请重试');
+            }
+        }
+
+        async function editCategory(categoryId) {
+            const categories = await loadCategories();
+            const category = categories.find(c => c.id === categoryId);
+            
+            if (category) {
+                document.getElementById('categoryName').value = category.name;
+                document.getElementById('categoryDescription').value = category.description || '';
+                
+                if (category.imageId) {
+                    const imageSrc = `${API_BASE}/api/image/${category.imageId}`;
+                    document.getElementById('categoryImagePreview').innerHTML = `<img src="${imageSrc}" alt="Preview">`;
+                }
+                
+                await deleteCategory(categoryId);
+            }
+        }
+
+        async function deleteCategory(categoryId) {
+            const categories = await loadCategories();
+            const category = categories.find(c => c.id === categoryId);
+            
+            if (category) {
+                if (category.imageId) {
+                    try {
+                        await fetch(`${API_BASE}/api/image/${category.imageId}`, {
+                            method: 'DELETE'
+                        });
+                    } catch (error) {
+                        console.error('Failed to delete image:', error);
+                    }
+                }
+                
+                const updatedCategories = categories.filter(c => c.id !== categoryId);
+                await saveCategories(updatedCategories);
+                renderCategories();
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/api/tags`);
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.error('加载历史分类失败:', e);
+            }
+            return { person: [], nonPerson: [], character: [], lora: [], action: [] };
+        }
+
+        async function saveHistory() {
+            try {
+                const data = {
+                    person: personTags,
+                    nonPerson: nonPersonTags,
+                    character: characterTags,
+                    lora: loraTags,
+                    action: actionTags
+                };
+                await fetch(`${API_BASE}/api/tags`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } catch (e) {
+                console.error('保存历史分类失败:', e);
+            }
+        }
+
+        async function clearHistory() {
+            try {
+                const STORAGE_KEY = 'comfyui_tag_classifier';
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                console.error('清空历史分类失败:', e);
+            }
+            tagLibrary = {};
+            await saveTagLibrary();
+        }
+
+        async function parsePrompt() {
+            const input = document.getElementById('promptInput').value.trim();
+            if (!input) {
+                alert(t('pleaseEnterPrompt'));
+                return;
+            }
+
+            const tags = [];
+            let remaining = input;
+            
+            while (true) {
+                const loraStart = remaining.indexOf('<lora:');
+                if (loraStart === -1) break;
+                
+                const loraEnd = remaining.indexOf('>', loraStart);
+                if (loraEnd === -1) break;
+                
+                const loraTag = remaining.substring(loraStart, loraEnd + 1);
+                tags.push(loraTag);
+                
+                remaining = remaining.substring(0, loraStart) + remaining.substring(loraEnd + 1);
+            }
+            
+            const otherTags = [];
+            let currentTag = '';
+            let bracketDepth = 0;
+            
+            for (let i = 0; i < remaining.length; i++) {
+                const char = remaining[i];
+                
+                if (char === '(') {
+                    bracketDepth++;
+                    currentTag += char;
+                } else if (char === ')') {
+                    bracketDepth--;
+                    currentTag += char;
+                } else if ((char === ',' || char === '\n' || char === '\r') && bracketDepth === 0) {
+                    const trimmedTag = currentTag.trim();
+                    if (trimmedTag) {
+                        otherTags.push(trimmedTag);
+                    }
+                    currentTag = '';
+                } else {
+                    currentTag += char;
+                }
+            }
+            
+            const trimmedTag = currentTag.trim();
+            if (trimmedTag) {
+                otherTags.push(trimmedTag);
+            }
+            
+            tags.push(...otherTags);
+            
+            const allExistingTags = [
+                ...personTags,
+                ...nonPersonTags,
+                ...characterTags,
+                ...loraTags,
+                ...actionTags,
+                ...uncategorizedTags
+            ];
+            
+            const lowerExistingTags = allExistingTags.map(t => t.toLowerCase());
+            
+            const newTags = tags.filter(tag => !lowerExistingTags.includes(tag.toLowerCase()));
+            
+            personTags = [...personTags, ...newTags.filter(tag => tagLibrary[tag.toLowerCase()] === 'person')];
+            nonPersonTags = [...nonPersonTags, ...newTags.filter(tag => tagLibrary[tag.toLowerCase()] === 'non-person')];
+            characterTags = [...characterTags, ...newTags.filter(tag => tagLibrary[tag.toLowerCase()] === 'character')];
+            loraTags = [...loraTags, ...newTags.filter(tag => tagLibrary[tag.toLowerCase()] === 'lora')];
+            actionTags = [...actionTags, ...newTags.filter(tag => tagLibrary[tag.toLowerCase()] === 'action')];
+            uncategorizedTags = [...uncategorizedTags, ...newTags.filter(tag => !tagLibrary[tag.toLowerCase()])];
+            
+            console.log('解析的标签:', tags);
+            console.log('包含lora的标签:', tags.filter(t => t.toLowerCase().includes('<lora:')));
+            console.log('包含括号的标签:', tags.filter(t => t.includes('(') || t.includes(')')));
+            
+            await autoClassify();
+            renderTags();
+        }
+
+        async function autoClassify() {
+            const history = await loadHistory();
+            const personHistory = new Set(history.person.map(t => t.toLowerCase()));
+            const nonPersonHistory = new Set(history.nonPerson.map(t => t.toLowerCase()));
+            const characterHistory = new Set(history.character.map(t => t.toLowerCase()));
+            const loraHistory = new Set(history.lora.map(t => t.toLowerCase()));
+            const actionHistory = new Set(history.action.map(t => t.toLowerCase()));
+
+            const personKeywords = [
+                '1girl', '2girls', '3girls', '4girls', '5girls', '6girls', 'girls',
+                '1boy', '2boys', '3boys', '4boys', '5boys', '6boys', 'boys',
+                'solo', 'couple', 'group',
+                'face', 'eyes', 'mouth', 'nose', 'ears', 'hair', 'skin',
+                'head', 'neck', 'shoulder', 'arm', 'hand', 'finger', 'leg', 'foot',
+                'smile', 'frown', 'expression', 'looking at viewer',
+                'portrait', 'selfie', 'upper body', 'full body',
+                'beautiful', 'cute', 'handsome', 'pretty', 'attractive',
+                'young', 'adult', 'elderly', 'child', 'teen',
+                'male', 'female', 'woman', 'man', 'girl', 'boy',
+                'blonde', 'brunette', 'redhead', 'black hair', 'white hair',
+                'blue eyes', 'green eyes', 'brown eyes', 'hazel eyes',
+                'pale skin', 'tan skin', 'dark skin', 'light skin',
+                'makeup', 'lipstick', 'eyeshadow', 'blush',
+                'glasses', 'sunglasses', 'jewelry', 'earring', 'necklace',
+                'clothing', 'dress', 'shirt', 'pants', 'skirt', 'jacket', 'coat',
+                'hat', 'cap', 'hood', 'headwear'
+            ];
+
+            const characterKeywords = ['character', 'char', 'persona', 'avatar', 'oc', 'original character'];
+            const loraKeywords = ['<lora:', 'lora:', 'add_net'];
+            const actionKeywords = ['standing', 'sitting', 'lying', 'walking', 'running', 'jumping', 'dancing', 'flying', 'swimming', 'crouching', 'kneeling', 'leaning', 'bending', 'stretching', 'reaching', 'grasping', 'holding', 'carrying', 'lifting', 'pushing', 'pulling', 'throwing', 'catching', 'kicking', 'punching', 'fighting', 'hugging', 'kissing', 'waving', 'pointing', 'nodding', 'shaking', 'looking', 'staring', 'glancing', 'watching', 'observing', 'smiling', 'laughing', 'crying', 'frowning', 'grimacing', 'pouting', 'winking', 'blinking', 'sleeping', 'waking', 'dreaming', 'thinking', 'wondering', 'pondering', 'considering', 'deciding', 'planning', 'preparing', 'ready', 'waiting', 'expecting', 'hoping', 'wishing', 'desiring', 'wanting', 'needing', 'seeking', 'finding', 'discovering', 'exploring', 'traveling', 'journeying', 'adventuring', 'questing', 'hunting', 'searching', 'investigating', 'examining', 'studying', 'learning', 'teaching', 'training', 'practicing', 'improving', 'developing', 'growing', 'evolving', 'changing', 'transforming', 'becoming', 'turning', 'converting', 'transmuting', 'altering', 'modifying', 'adjusting', 'adapting', 'fitting', 'matching', 'suiting', 'belonging', 'fitting in', 'blending', 'merging', 'combining', 'joining', 'uniting', 'connecting', 'linking', 'attaching', 'fastening', 'securing', 'binding', 'tying', 'knotting', 'weaving', 'braiding', 'knitting', 'sewing', 'stitching', 'patching', 'mending', 'repairing', 'fixing', 'solving', 'resolving', 'answering', 'replying', 'responding', 'reacting', 'acting', 'behaving', 'conducting', 'performing', 'executing', 'doing', 'making', 'creating', 'building', 'constructing', 'forming', 'shaping', 'molding', 'casting', 'forging', 'crafting', 'producing', 'manufacturing', 'fabricating', 'assembling', 'putting together', 'gathering', 'collecting', 'accumulating', 'amassing', 'stockpiling', 'storing', 'keeping', 'holding', 'retaining', 'maintaining', 'preserving', 'protecting', 'guarding', 'defending', 'shielding', 'covering', 'hiding', 'concealing', 'masking', 'disguising', 'camouflaging', 'blending', 'mixing', 'stirring', 'whisking', 'beating', 'folding', 'kneading', 'rolling', 'cutting', 'slicing', 'chopping', 'dicing', 'mincing', 'grinding', 'crushing', 'mashing', 'pureeing', 'blending', 'juicing', 'extracting', 'squeezing', 'pressing', 'wringing', 'draining', 'straining', 'filtering', 'sieving', 'sorting', 'organizing', 'arranging', 'ordering', 'sequencing', 'listing', 'cataloging', 'indexing', 'filing', 'recording', 'documenting', 'registering', 'logging', 'tracking', 'monitoring', 'watching', 'observing', 'inspecting', 'examining', 'checking', 'testing', 'verifying', 'validating', 'confirming', 'proving', 'demonstrating', 'showing', 'displaying', 'exhibiting', 'presenting', 'revealing', 'disclosing', 'exposing', 'unveiling', 'uncovering', 'discovering', 'finding', 'locating', 'identifying', 'recognizing', 'knowing', 'understanding', 'comprehending', 'grasping', 'apprehending', 'perceiving', 'sensing', 'feeling', 'experiencing', 'undergoing', 'enduring', 'suffering', 'tolerating', 'bearing', 'withstanding', 'resisting', 'opposing', 'fighting', 'battling', 'combating', 'struggling', 'contending', 'competing', 'racing', 'chasing', 'pursuing', 'following', 'tracking', 'tracing', 'hunting', 'seeking', 'searching', 'looking for', 'finding', 'discovering', 'uncovering', 'revealing', 'exposing', 'showing', 'displaying', 'presenting', 'demonstrating', 'illustrating', 'depicting', 'portraying', 'representing', 'symbolizing', 'signifying', 'meaning', 'implying', 'suggesting', 'indicating', 'pointing to', 'referring to', 'mentioning', 'citing', 'quoting', 'referencing', 'alluding to', 'hinting at', 'implying', 'insinuating', 'suggesting', 'proposing', 'offering', 'recommending', 'advising', 'counseling', 'guiding', 'directing', 'leading', 'steering', 'navigating', 'piloting', 'driving', 'riding', 'traveling', 'moving', 'going', 'proceeding', 'advancing', 'progressing', 'continuing', 'persisting', 'lasting', 'enduring', 'remaining', 'staying', 'waiting', 'pausing', 'stopping', 'halting', 'ceasing', 'terminating', 'ending', 'finishing', 'completing', 'concluding', 'wrapping up', 'closing', 'shutting', 'locking', 'securing', 'fastening', 'sealing', 'enclosing', 'surrounding', 'encircling', 'encompassing', 'embracing', 'holding', 'containing', 'including', 'involving', 'entailing', 'implying', 'meaning', 'signifying', 'representing', 'standing for', 'symbolizing', 'embodying', 'exemplifying', 'illustrating', 'demonstrating', 'showing', 'proving', 'establishing', 'confirming', 'verifying', 'validating', 'checking', 'testing', 'examining', 'inspecting', 'analyzing', 'studying', 'investigating', 'researching', 'exploring', 'discovering', 'finding', 'uncovering', 'revealing', 'exposing', 'disclosing', 'sharing', 'communicating', 'telling', 'saying', 'speaking', 'talking', 'conversing', 'discussing', 'debating', 'arguing', 'disputing', 'contesting', 'challenging', 'questioning', 'asking', 'inquiring', 'querying', 'requesting', 'demanding', 'requiring', 'needing', 'wanting', 'desiring', 'seeking', 'looking for', 'hoping for', 'wishing for', 'praying for', 'begging for', 'pleading for', 'asking for'];
+
+            const tagsToMove = [];
+
+            uncategorizedTags.forEach((tag, index) => {
+                const lowerTag = tag.toLowerCase();
+                
+                if (personHistory.has(lowerTag)) {
+                    tagsToMove.push({ tag, index, type: 'person' });
+                } else if (nonPersonHistory.has(lowerTag)) {
+                    tagsToMove.push({ tag, index, type: 'non-person' });
+                } else if (characterHistory.has(lowerTag)) {
+                    tagsToMove.push({ tag, index, type: 'character' });
+                } else if (loraHistory.has(lowerTag)) {
+                    tagsToMove.push({ tag, index, type: 'lora' });
+                } else if (actionHistory.has(lowerTag)) {
+                    tagsToMove.push({ tag, index, type: 'action' });
+                } else {
+                    const isLora = loraKeywords.some(keyword => lowerTag.includes(keyword.toLowerCase()));
+                    if (isLora) {
+                        tagsToMove.push({ tag, index, type: 'lora' });
+                    } else {
+                        const isCharacter = characterKeywords.some(keyword => lowerTag.includes(keyword.toLowerCase()));
+                        if (isCharacter) {
+                            tagsToMove.push({ tag, index, type: 'character' });
+                        } else {
+                            const isAction = actionKeywords.some(keyword => lowerTag.includes(keyword.toLowerCase()));
+                            if (isAction) {
+                                tagsToMove.push({ tag, index, type: 'action' });
+                            } else {
+                                const isPerson = personKeywords.some(keyword => lowerTag.includes(keyword.toLowerCase()));
+                                if (isPerson) {
+                                    tagsToMove.push({ tag, index, type: 'person' });
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            tagsToMove.reverse().forEach(({ tag, type }) => {
+                const idx = uncategorizedTags.indexOf(tag) || uncategorizedTags.findIndex(t => t.toLowerCase() === tag.toLowerCase());
+                if (idx !== -1) {
+                    uncategorizedTags.splice(idx, 1);
+                    if (type === 'person') {
+                        if (!personTags.includes(tag)) personTags.push(tag);
+                        tagLibrary[tag.toLowerCase()] = 'person';
+                    } else if (type === 'non-person') {
+                        if (!nonPersonTags.includes(tag)) nonPersonTags.push(tag);
+                        tagLibrary[tag.toLowerCase()] = 'non-person';
+                    } else if (type === 'character') {
+                        if (!characterTags.includes(tag)) characterTags.push(tag);
+                        tagLibrary[tag.toLowerCase()] = 'character';
+                    } else if (type === 'lora') {
+                        if (!loraTags.includes(tag)) loraTags.push(tag);
+                        tagLibrary[tag.toLowerCase()] = 'lora';
+                    } else if (type === 'action') {
+                        if (!actionTags.includes(tag)) actionTags.push(tag);
+                        tagLibrary[tag.toLowerCase()] = 'action';
+                    }
+                }
+            });
+            await saveTagLibrary();
+        }
+
+        function renderTags() {
+            renderTagList('personTags', personTags, 'person');
+            renderTagList('nonPersonTags', nonPersonTags, 'non-person');
+            renderTagList('characterTags', characterTags, 'character');
+            renderTagList('loraTags', loraTags, 'lora');
+            renderTagList('actionTags', actionTags, 'action');
+            renderTagList('uncategorizedTags', uncategorizedTags, 'uncategorized');
+
+            document.getElementById('personCount').textContent = personTags.length;
+            document.getElementById('nonPersonCount').textContent = nonPersonTags.length;
+            document.getElementById('characterCount').textContent = characterTags.length;
+            document.getElementById('loraCount').textContent = loraTags.length;
+            document.getElementById('actionCount').textContent = actionTags.length;
+            document.getElementById('uncategorizedCount').textContent = uncategorizedTags.length;
+
+            generateAllOutput();
+        }
+
+        function renderTagList(containerId, tags, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (tags.length === 0) {
+                container.innerHTML = `<div class="empty-state">${t('emptyState')}</div>`;
+            } else {
+                tags.forEach((tag, index) => {
+                    const tagEl = document.createElement('div');
+                    tagEl.className = `tag tag-${type}`;
+                    tagEl.draggable = true;
+                    tagEl.dataset.tag = tag;
+                    tagEl.dataset.sourceType = type;
+                    
+                    const tagSpan = document.createElement('span');
+                    tagSpan.textContent = tag;
+                    
+                    const removeBtn = document.createElement('span');
+                    removeBtn.className = 'remove-btn';
+                    removeBtn.textContent = '×';
+                    removeBtn.onclick = () => removeTag(tag, type);
+                    
+                    tagEl.appendChild(tagSpan);
+                    tagEl.appendChild(removeBtn);
+
+                    tagEl.addEventListener('dragstart', handleDragStart);
+                    tagEl.addEventListener('dragend', handleDragEnd);
+                    tagEl.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('remove-btn')) {
+                            toggleTagSelection(tag, type, tagEl);
+                        }
+                    });
+
+                    container.appendChild(tagEl);
+                });
+            }
+
+            setupDropZone(container, type);
+        }
+
+        let draggedTags = [];
+        let draggedSourceType = null;
+
+        function handleDragStart(e) {
+            console.log('Drag start:', e.target.dataset);
+            console.log('Drag event type:', e.type);
+            console.log('DataTransfer available:', !!e.dataTransfer);
+            
+            if (selectedTags.size > 0) {
+                draggedTags = Array.from(selectedTags);
+                draggedSourceType = null;
+                console.log('Dragging selected tags:', draggedTags);
+            } else {
+                draggedTags = [e.target.dataset.sourceType + ':' + e.target.dataset.tag];
+                draggedSourceType = e.target.dataset.sourceType;
+                console.log('Dragging single tag:', draggedTags);
+            }
+            
+            e.target.style.opacity = '0.5';
+            e.dataTransfer.effectAllowed = 'move';
+            
+            try {
+                e.dataTransfer.setData('text/plain', JSON.stringify({
+                    tags: draggedTags,
+                    sourceType: draggedSourceType
+                }));
+                console.log('DataTransfer data set successfully');
+            } catch (err) {
+                console.error('Failed to set DataTransfer data:', err);
+            }
+        }
+
+        function handleDragEnd(e) {
+            e.target.style.opacity = '1';
+            draggedTags = [];
+            draggedSourceType = null;
+        }
+
+        function toggleTagSelection(tag, type, element) {
+            const key = `${type}:${tag}`;
+            if (selectedTags.has(key)) {
+                selectedTags.delete(key);
+                element.classList.remove('selected');
+            } else {
+                selectedTags.add(key);
+                element.classList.add('selected');
+            }
+            
+            updateMoveToSection();
+        }
+
+        function updateMoveToSection() {
+            const moveToSection = document.getElementById('moveToSection');
+            if (selectedTags.size > 0) {
+                moveToSection.style.display = 'block';
+            } else {
+                moveToSection.style.display = 'none';
+            }
+        }
+
+        async function moveSelectedTags(targetType) {
+            if (selectedTags.size === 0) return;
+            
+            for (const key of selectedTags) {
+                const [sourceType, tagText] = key.split(':');
+                if (sourceType !== targetType) {
+                    await moveTag(tagText, sourceType, targetType);
+                }
+            }
+            
+            selectedTags.clear();
+            updateMoveToSection();
+            renderTags();
+        }
+
+        function setupDropZone(container, targetType) {
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                container.style.background = 'rgba(255, 255, 255, 0.1)';
+            });
+
+            container.addEventListener('dragleave', (e) => {
+                container.style.background = '';
+            });
+
+            container.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                container.style.background = '';
+                console.log('Drop event:', draggedTags.length, 'tags');
+                console.log('Target type:', targetType);
+
+                if (draggedTags.length > 0) {
+                    for (const tag of draggedTags) {
+                        // 正确处理带有冒号的标签，只分割第一个冒号
+                        const colonIndex = tag.indexOf(':');
+                        if (colonIndex === -1) continue;
+                        const sourceType = tag.substring(0, colonIndex);
+                        const tagText = tag.substring(colonIndex + 1);
+                        console.log('Moving tag:', tagText, 'from', sourceType, 'to', targetType);
+                        if (sourceType !== targetType) {
+                            await moveTag(tagText, sourceType, targetType);
+                        }
+                    }
+                    selectedTags.clear();
+                }
+            });
+        }
+
+        async function moveTag(tag, sourceType, targetType) {
+            let sourceArray, targetArray;
+
+            if (sourceType === 'person') {
+                sourceArray = personTags;
+            } else if (sourceType === 'non-person') {
+                sourceArray = nonPersonTags;
+            } else if (sourceType === 'character') {
+                sourceArray = characterTags;
+            } else if (sourceType === 'lora') {
+                sourceArray = loraTags;
+            } else if (sourceType === 'action') {
+                sourceArray = actionTags;
+            } else {
+                sourceArray = uncategorizedTags;
+            }
+
+            if (targetType === 'person') {
+                targetArray = personTags;
+            } else if (targetType === 'non-person') {
+                targetArray = nonPersonTags;
+            } else if (targetType === 'character') {
+                targetArray = characterTags;
+            } else if (targetType === 'lora') {
+                targetArray = loraTags;
+            } else if (targetType === 'action') {
+                targetArray = actionTags;
+            } else {
+                targetArray = uncategorizedTags;
+            }
+
+            const idx = sourceArray.indexOf(tag);
+            if (idx !== -1) {
+                sourceArray.splice(idx, 1);
+                if (!targetArray.includes(tag)) {
+                    targetArray.push(tag);
+                }
+                tagLibrary[tag.toLowerCase()] = targetType;
+                await saveTagLibrary();
+                await saveHistory();
+                renderTags();
+            }
+        }
+
+        async function showClassificationDialog(tag) {
+            const idx = uncategorizedTags.indexOf(tag);
+            if (idx !== -1) {
+                uncategorizedTags.splice(idx, 1);
+                if (!personTags.includes(tag)) personTags.push(tag);
+                tagLibrary[tag.toLowerCase()] = 'person';
+                await saveTagLibrary();
+                await saveHistory();
+                renderTags();
+            }
+        }
+
+        async function unclassifyTag(tag, type) {
+            if (type === 'person') {
+                const idx = personTags.indexOf(tag);
+                if (idx !== -1) {
+                    personTags.splice(idx, 1);
+                    if (!uncategorizedTags.includes(tag)) uncategorizedTags.push(tag);
+                }
+            } else if (type === 'non-person') {
+                const idx = nonPersonTags.indexOf(tag);
+                if (idx !== -1) {
+                    nonPersonTags.splice(idx, 1);
+                    if (!uncategorizedTags.includes(tag)) uncategorizedTags.push(tag);
+                }
+            } else if (type === 'character') {
+                const idx = characterTags.indexOf(tag);
+                if (idx !== -1) {
+                    characterTags.splice(idx, 1);
+                    if (!uncategorizedTags.includes(tag)) uncategorizedTags.push(tag);
+                }
+            } else if (type === 'lora') {
+                const idx = loraTags.indexOf(tag);
+                if (idx !== -1) {
+                    loraTags.splice(idx, 1);
+                    if (!uncategorizedTags.includes(tag)) uncategorizedTags.push(tag);
+                }
+            } else if (type === 'action') {
+                const idx = actionTags.indexOf(tag);
+                if (idx !== -1) {
+                    actionTags.splice(idx, 1);
+                    if (!uncategorizedTags.includes(tag)) uncategorizedTags.push(tag);
+                }
+            }
+            await saveHistory();
+            renderTags();
+        }
+
+        async function removeTag(tag, type) {
+            event.stopPropagation();
+            
+            if (type === 'person') {
+                const idx = personTags.indexOf(tag);
+                if (idx !== -1) personTags.splice(idx, 1);
+            } else if (type === 'non-person') {
+                const idx = nonPersonTags.indexOf(tag);
+                if (idx !== -1) nonPersonTags.splice(idx, 1);
+            } else if (type === 'character') {
+                const idx = characterTags.indexOf(tag);
+                if (idx !== -1) characterTags.splice(idx, 1);
+            } else if (type === 'lora') {
+                const idx = loraTags.indexOf(tag);
+                if (idx !== -1) loraTags.splice(idx, 1);
+            } else if (type === 'action') {
+                const idx = actionTags.indexOf(tag);
+                if (idx !== -1) actionTags.splice(idx, 1);
+            } else if (type === 'uncategorized') {
+                const idx = uncategorizedTags.indexOf(tag);
+                if (idx !== -1) uncategorizedTags.splice(idx, 1);
+            }
+            await saveHistory();
+            renderTags();
+        }
+
+        function generateOutput() {
+            const personOutput = personTags.join(', ');
+            const nonPersonOutput = nonPersonTags.join(', ');
+            const characterOutput = characterTags.join(', ');
+            const loraOutput = loraTags.join(' ');
+            const actionOutput = actionTags.join(', ');
+
+            document.getElementById('personOutput').textContent = personOutput || '-';
+            document.getElementById('nonPersonOutput').textContent = nonPersonOutput || '-';
+            document.getElementById('characterOutput').textContent = characterOutput || '-';
+            document.getElementById('loraOutput').textContent = loraOutput || '-';
+            document.getElementById('actionOutput').textContent = actionOutput || '-';
+        }
+
+        function generateAllOutput() {
+            const personOutput = personTags.join(', ');
+            const nonPersonOutput = nonPersonTags.join(', ');
+            const characterOutput = characterTags.join(', ');
+            const loraOutput = loraTags.join(' ');
+            const actionOutput = actionTags.join(', ');
+
+            document.getElementById('personOutput').textContent = personOutput || '-';
+            document.getElementById('nonPersonOutput').textContent = nonPersonOutput || '-';
+            document.getElementById('characterOutput').textContent = characterOutput || '-';
+            document.getElementById('loraOutput').textContent = loraOutput || '-';
+            document.getElementById('actionOutput').textContent = actionOutput || '-';
+
+            let allOutput = '';
+            if (nonPersonOutput) {
+                allOutput += `${nonPersonOutput}\n\n`;
+            }
+            if (personOutput) {
+                allOutput += `${personOutput}\n\n`;
+            }
+            if (characterOutput) {
+                allOutput += `${characterOutput}\n\n`;
+            }
+            if (actionOutput) {
+                allOutput += `${actionOutput}\n\n`;
+            }
+            if (loraOutput) {
+                allOutput += `${loraOutput}\n\n`;
+            }
+            document.getElementById('allOutput').textContent = allOutput.trim() || '-';
+        }
+
+        function copyAllOutput() {
+            const allOutput = document.getElementById('allOutput').textContent;
+            if (allOutput && allOutput !== '-') {
+                navigator.clipboard.writeText(allOutput).catch(err => {
+                    console.error('无法复制文本:', err);
+                });
+            }
+        }
+
+        async function clearAll() {
+            if (confirm(t('confirmClearAll'))) {
+                document.getElementById('promptInput').value = '';
+                personTags = [];
+                nonPersonTags = [];
+                characterTags = [];
+                loraTags = [];
+                actionTags = [];
+                uncategorizedTags = [];
+                await saveHistory();
+                renderTags();
+                document.getElementById('personOutput').textContent = '-';
+                document.getElementById('nonPersonOutput').textContent = '-';
+                document.getElementById('characterOutput').textContent = '-';
+                document.getElementById('loraOutput').textContent = '-';
+                document.getElementById('actionOutput').textContent = '-';
+                document.getElementById('allOutput').textContent = '-';
+            }
+        }
+
+        function exportHistory() {
+            const data = {
+                person: personTags,
+                nonPerson: nonPersonTags,
+                character: characterTags,
+                lora: loraTags,
+                action: actionTags
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'comfyui-tag-history.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importHistory() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const data = JSON.parse(event.target.result);
+                            if (data.person && data.nonPerson) {
+                                personTags = data.person || [];
+                                nonPersonTags = data.nonPerson || [];
+                                characterTags = data.character || [];
+                                loraTags = data.lora || [];
+                                actionTags = data.action || [];
+                                saveHistory();
+                                renderTags();
+                                alert(t('alertImportSuccess'));
+                            } else {
+                                alert(t('alertInvalidFormat'));
+                            }
+                       } catch (error) {
+                            alert(t('alertParseError', { error: error.message }));
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        async function init() {
+            console.log('开始初始化...');
+            console.log('API_BASE:', API_BASE);
+            
+            try {
+                tagLibrary = await loadTagLibrary();
+                console.log('标签库加载完成:', tagLibrary);
+                
+                const history = await loadHistory();
+                console.log('历史记录加载完成:', history);
+                
+                personTags = history.person || [];
+                nonPersonTags = history.nonPerson || [];
+                characterTags = history.character || [];
+                loraTags = history.lora || [];
+                actionTags = history.action || [];
+                uncategorizedTags = [];
+                
+                console.log('开始渲染标签...');
+                renderTags();
+                console.log('开始渲染角色卡...');
+                renderCharacterCards();
+                console.log('初始化完成');
+            } catch (e) {
+                console.error('初始化失败:', e);
+            }
+        }
+
+        window.onload = init;
+    </script>
+    
+    <div class="server-info" style="margin-top: 40px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+        <h3 data-i18n="serverInfo">服务器访问地址</h3>
+        <ul>
+            <li><a href="http://localhost:4174" onclick="openUrl(event, 'http://localhost:4174')">http://localhost:4174</a></li>
+            <li><a href="http://127.0.0.1:4174" onclick="openUrl(event, 'http://127.0.0.1:4174')">http://127.0.0.1:4174</a></li>
+            <li data-i18n="serverInfoNote">注意：启动应用后，可以通过上述地址在浏览器中访问</li>
+        </ul>
+    </div>
+
+    <div class="instructions" style="margin-top: 30px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+        <h3 data-i18n="instructions">使用说明</h3>
+        <ul>
+            <li data-i18n="instruction1">1. 在输入框中粘贴你的 ComfyUI 提示词</li>
+            <li data-i18n="instruction2">2. 点击"解析提示词"按钮提取标签</li>
+            <li data-i18n="instruction3">3. 点击标签可选中（多选），再次点击取消选中</li>
+            <li data-i18n="instruction4">4. 拖拽单个或多个标签到不同区域进行分类</li>
+            <li data-i18n="instruction5">5. 点击标签右侧的 × 可删除标签</li>
+            <li data-i18n="instruction6">6. 使用"生成输出"按钮查看分类后的提示词</li>
+            <li data-i18n="instruction7">7. 使用"导出历史"保存你的标签分类</li>
+            <li data-i18n="instruction8">8. 使用"导入历史"恢复之前保存的分类</li>
+        </ul>
+    </div>
+</body>
+</html>

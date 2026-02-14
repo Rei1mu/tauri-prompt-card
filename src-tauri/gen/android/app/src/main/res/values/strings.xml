@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">tauri-prompt-card</string>
+    <string name="main_activity_title">tauri-prompt-card</string>
+</resources>

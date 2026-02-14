@@ -1,0 +1,216 @@
+﻿cargo : warning: `C:\Users\Marisa3\.cargo\config` is deprecated in favor of `config.toml`
+所在位置 行:1 字符: 16
++ ... src-tauri ; cargo build --release --target x86_64-pc-windows-msvc 2>& ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: `C:\Us...f `config.toml`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  |
+  = help: if you need to support cargo 1.38 or earlier, you can symlink `config` to `config.toml`
+   Compiling tauri-prompt-card v0.1.0 (C:\dev\sd1\tauri-prompt-card\src-tauri)
+warning: unexpected `cfg` condition name: `mobile`
+ --> src\lib.rs:1:12
+  |
+1 | #[cfg_attr(mobile, tauri::mobile_entry_point)]
+  |            ^^^^^^
+  |
+  = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+  = help: consider using a Cargo feature instead
+  = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+           [lints.rust]
+           unexpected_cfgs = { level = "warn", check-cfg = ['cfg(mobile)'] }
+  = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(mobile)");` to the top of the `build.rs`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about check
+ing conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `tauri-prompt-card` (lib) generated 1 warning
+error: linking with `link.exe` failed: exit code: 1104
+  |
+  = note: "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.39.33519\\bin\\HostX64\\x64
+\\link.exe" "/NOLOGO" "C:\\Users\\Marisa3\\AppData\\Local\\Temp\\rustcUCu0Xd\\symbols.o" "<2 object files omitted>" "C:
+\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\deps/{libapp_lib,libtiny_http-a322b8
+7ad62381dc,libhttpdate-a905cb768e0a3a32,libchunked_transfer-a214cfff4f52078a,libascii-0b6663cb41503bc7,libtauri-4e4e6cb
+0fa25d165,libdirs_next-f7f9abdde3abe000,libdirs_sys_next-4539f08ad82d4bba,libheck-1b9ccc96b36f6453,libwindow_vibrancy-2
+e28dbdda73ac2b6,libgetrandom-2ba351eba4ac3878,libreqwest-1c75f3dc21093135,libserde_urlencoded-d8e81da48867a513,libbase6
+4-94eaf3fd014aedec,libwinreg-5902a5411e6c09ce,libipnet-7c269bad9025a2f0,libencoding_rs-b41d3c6949bef610,libhyper-3af913
+60b4f4d00b,libwant-802fe4ed2d152c68,libtry_lock-1ce2abce1480d545,libhttparse-424958ce0af49aff,libh2-35e2a96b1ecd72e5,li
+btower_service-5cf6345df492cad2,libfutures_channel-ad3967a5c2b770c7,libtokio_util-289f13fe30d1c4fe,libtracing-e2e792f6f
+5bd464c,libtracing_core-c83b7a8790f0b542,libfutures_sink-c427716f1452069f,libsync_wrapper-3b9f50aa86fbf7f2,libhttp_body
+-0ad4ec0e37fce572,libmime-97c4882f61d78c96,libanyhow-4c2dc78f6fb64004,libtauri_runtime_wry-f4cec7f221d4b699,libsoftbuff
+er-3599969d36983814,libwry-27071d23e226b808,libtao-f6517f95233d436b,libwindows_version-6e5472901e510dfa,libinstant-9183
+437f0317b036,liblazy_static-8b253a0acf306d29,libwebview2_com-d96751d802fd6605,libwebview2_com_sys-6dcc229d3baccc60,libm
+uda-01b16cf9a4c2530f,libkeyboard_types-dfccb21b993b9f84,libbitflags-31f55d49486be5e7,libunicode_segmentation-80d9124ca8
+4664a7,libcrossbeam_channel-5f9f7e84030dbbfa,libcrossbeam_utils-8a672270ffbbe42f,libstate-4b05a975996fb646,libfutures_u
+til-2e3d2e89e5c8d8de,libslab-c8ae922792859a26,libfutures_task-772295035ad25183,libpin_utils-a4c7b62592f16b99,libfutures
+_core-83d3cb5b3b655216,libtokio-7f787bdb131ca086,libnum_cpus-47e12f7ad5662cd3,libsocket2-45e83376cc71098c,libwindows_sy
+s-5bc7de0f002d0507,libmio-8d2ec84979c3e39d,libwindows_sys-2a0383cc32d5e380,libpin_project_lite-814edc82be8798eb,libtaur
+i_runtime-ec9b2619570bac16,libhttp-cf3e915541e623da,libbytes-9b0c76652af4e884,libwindows-5bfd2a5f7c317fc2,libwindows_co
+re-00df0f7491c7c8d9,libwindows_targets-735f3c1f5fc9cc75,libtauri_utils-6792c9579fa4912d,libdunce-a167c86051ae502a,libwa
+lkdir-4e328349549e8830,libsame_file-239d85da1225b88e,libwinapi_util-0c5c84059093c12c,libwinapi-7c7a36dba3fdb0c2,libinfe
+r-cf16126590665b08,libcfb-6f98ca5795491788,libuuid-e5b3d51c02272946,libfnv-bb15e63ad0ac5b23,libmemchr-8f26c5a5d0bd9b5a,
+libbrotli-8de588c1d7a2ed20,libbrotli_decompressor-00f5e45fee08e3ba,liballoc_stdlib-27fe6928f1d20d5d,liballoc_no_stdlib-
+a1fb6a462ebaf287,libkuchikiki-91c0a37399aab1d9,libselectors-7db5291b4ec2f047,libthin_slice-84b020c357c79e1c,libservo_ar
+c-2205b54aaebd4233,libstable_deref_trait-6b0e6e1b8b94af4a,libnodrop-930116da83592e76,libfxhash-4d8438d9ed9fda81,libbyte
+order-8df7d3a6a7f2c562,libbitflags-2aa4dd6bdc40d456,libcssparser-2b5602ee7742e9cb,libitoa-80da2e198a79c22c,libdtoa_shor
+t-2103cd64d8c6f96e,libdtoa-4d53a4ba4a163a6a,libphf-e08a1b886e28edac,libphf_shared-b025ac1218abe87e,libindexmap-79429771
+caba54d4,libhashbrown-0a3c4bf4638d0d95,libmatches-8587101d937cbedc,libhtml5ever-f6ba3d9af087f575,libmarkup5ever-4d59795
+8ba0a2675,libstring_cache-b6ec7c939e2bd81e,libprecomputed_hash-9d07d8b426f86106,libparking_lot-25fffaaabc9d240f,libpark
+ing_lot_core-6e15c5c0265b4e29,libwindows_targets-c3239b41405a742c,libcfg_if-89c5701997c17ab2,libsmallvec-988da53fefb1ae
+90,liblock_api-6a3b1da765a9cf59,libscopeguard-e99f2d532b6386b4,libonce_cell-8623d4690db50175,libphf-0e4d77a004ae6fe5,li
+bphf_shared-67410f4fb47b3429,libtendril-746576043fc21889,libutf8-50056dc49ce9790f,libfutf-b4e4b5795bd385ed,libdebug_unr
+eachable-6f3fc8224848ed12,libmac-c63fae16bbb8a7c3,libjson_patch-fbb100ff3badadaf,libtreediff-f36f5407f4d7591f,libserde_
+with-dcc85d18eecf5947,libphf-74deda56a236631c,libphf_shared-da2e530099f72601,libsiphasher-5a43c0b0cdbeb2c2,libtoml-ccfa
+249f6ca5ef2a,libtoml_edit-7c2663445ce53b86,libserde_spanned-ddf115aa7a2e6c08,libindexmap-8523f34817fef18a,libequivalent
+-215661087b165e33,libhashbrown-c49bcfe3bf176f2c,libwinnow-264c5873a6db4471,libtoml_datetime-fc2510df47bfe60e,libthiserr
+or-ea49b9c3aa480c36,libglob-e9004b264858cafc,liblog-972a66e6d616ff6a,libsemver-eb26b86c13a77609,libserialize_to_javascr
+ipt-62cdf1c8cb364685,libserde_json-8bdacf8da4ea3dde,libitoa-4f363558557f9bb9,libryu-1b3f21a32dafd9d0,libraw_window_hand
+le-69ed1e434584af0d,liburl-2ff143bbdbcf162a,libidna-a63c427ab0606fa9,libunicode_normalization-739e6dfa3845f0bf,libtinyv
+ec-9448e69385db8933,libtinyvec_macros-140ac99b9f84cf53,libunicode_bidi-4b89fee60c7ff111,libform_urlencoded-da5ee50fb5b8
+6861,libpercent_encoding-b46458968efa913a,libserde-02bf7f86ab8fac95}.rlib" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-
+msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_targets-*,librustc_demangle-*,libstd_detect-*,libhashbrown
+-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*
+}.rlib" "bcrypt.lib" "advapi32.lib" "C:\\Users\\Marisa3\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\windows_x8
+6_64_msvc-0.52.3\\lib\\windows.0.52.0.lib" "C:\\Users\\Marisa3\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\win
+dows_x86_64_msvc-0.52.3\\lib\\windows.0.52.0.lib" "ntdll.lib" "C:\\Users\\Marisa3\\.cargo\\registry\\src\\rsproxy.cn-e3
+de039b2554c837\\windows_x86_64_msvc-0.48.5\\lib\\windows.0.48.5.lib" "C:\\Users\\Marisa3\\.cargo\\registry\\src\\rsprox
+y.cn-e3de039b2554c837\\windows_x86_64_msvc-0.52.3\\lib\\windows.0.52.0.lib" "C:\\Users\\Marisa3\\.cargo\\registry\\src\
+\rsproxy.cn-e3de039b2554c837\\windows_x86_64_msvc-0.52.3\\lib\\windows.0.52.0.lib" "advapi32.lib" "cfgmgr32.lib" "gdi32
+.lib" "kernel32.lib" "msimg32.lib" "ole32.lib" "opengl32.lib" "shell32.lib" "user32.lib" "winspool.lib" "C:\\Users\\Mar
+isa3\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\windows_x86_64_msvc-0.48.5\\lib\\windows.0.48.5.lib" "kernel3
+2.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMP
+AT" "/LIBPATH:C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\build\\webview2-com-
+sys-010591992699a7e3\\out\\x64" "/LIBPATH:C:\\Users\\Marisa3\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\windo
+ws_x86_64_msvc-0.52.3\\lib" "/LIBPATH:C:\\Users\\Marisa3\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\windows_x
+86_64_msvc-0.48.5\\lib" "/OUT:C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\deps
+\\tauri_prompt_card.exe" "/SUBSYSTEM:windows" "/ENTRY:mainCRTStartup" "/OPT:REF,ICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NA
+TVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<
+sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis" "C:\\dev\\sd1\\tauri
+-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\build\\tauri-prompt-card-9420be565cf3c3df\\out/resour
+ce.lib"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: LINK : fatal error LNK1104: cannot open file 'C:\dev\sd1\tauri-prompt-card\src-tauri\target\x86_64-pc-windows
+-msvc\release\deps\tauri_prompt_card.exe'鈵?          
+
+error: could not compile `tauri-prompt-card` (bin "tauri-prompt-card") due to 1 previous error
+cargo : warning: `C:\Users\Marisa3\.cargo\config` is deprecated in favor of `config.toml`
+所在位置 行:1 字符: 16
++ ...  src-tauri ; cargo build --target x86_64-pc-windows-msvc 2>&1 | Out-F ...
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: `C:\Us...f `config.toml`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  |
+  = help: if you need to support cargo 1.38 or earlier, you can symlink `config` to `config.toml`
+   Compiling tauri-prompt-card v0.1.0 (C:\dev\sd1\tauri-prompt-card\src-tauri)
+warning: unexpected `cfg` condition name: `mobile`
+ --> src\lib.rs:1:12
+  |
+1 | #[cfg_attr(mobile, tauri::mobile_entry_point)]
+  |            ^^^^^^
+  |
+  = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+  = help: consider using a Cargo feature instead
+  = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+           [lints.rust]
+           unexpected_cfgs = { level = "warn", check-cfg = ['cfg(mobile)'] }
+  = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(mobile)");` to the top of the `build.rs`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about check
+ing conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+
+thread 'rustc' (18896) panicked at compiler\rustc_metadata\src\rmeta\encoder.rs:2431:51:
+no entry found for key
+stack backtrace:
+   0:     0x7ff890a967d2 - std::backtrace_rs::backtrace::win64::trace
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\..\..\backtrace\src\b
+acktrace\win64.rs:85
+   1:     0x7ff890a967d2 - std::backtrace_rs::backtrace::trace_unsynchronized
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\..\..\backtrace\src\b
+acktrace\mod.rs:66
+   2:     0x7ff890a967d2 - std::sys::backtrace::_print_fmt
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\sys\backtrace.rs:68
+   3:     0x7ff890a967d2 - std::sys::backtrace::impl$0::print::impl$0::fmt
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\sys\backtrace.rs:38
+   4:     0x7ff890aabac1 - core::fmt::write
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\core\src\fmt\mod.rs:0
+   5:     0x7ff890a5ee54 - std::io::default_write_fmt
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\io\mod.rs:639
+   6:     0x7ff890a5ee54 - std::io::Write::write_fmt<std::sys::stdio::windows::Stderr>
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\io\mod.rs:1994
+   7:     0x7ff890a7f280 - std::sys::backtrace::BacktraceLock::print
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\sys\backtrace.rs:41
+   8:     0x7ff890a7f280 - std::panicking::default_hook::closure$0
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\panicking.rs:292
+   9:     0x7ff890a7f098 - std::panicking::default_hook
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\panicking.rs:319
+  10:     0x7ff89226a08d - core[64716e6e643a533a]::slice::sort::unstable::heapsort::heapsort::<((rustc_lint_defs[7d657f
+6d169845a2]::Level, &str), usize), <((rustc_lint_defs[7d657f6d169845a2]::Level, &str), usize) as core[64716e6e643a533a]
+::cmp::PartialOrd>::lt>
+  11:     0x7ff890a7f5f1 - std::panicking::panic_with_hook
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\panicking.rs:833
+  12:     0x7ff890a7f354 - std::panicking::panic_handler::closure$0
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\panicking.rs:698
+  13:     0x7ff890a7740f - std::sys::backtrace::__rust_end_short_backtrace<std::panicking::panic_handler::closure_env$0
+,never$>
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\sys\backtrace.rs:176
+  14:     0x7ff890a5961e - std::panicking::panic_handler
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\panicking.rs:689
+  15:     0x7ff894b647dd - core::panicking::panic_fmt
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\core\src\panicking.rs:80
+  16:     0x7ff894b64175 - core::panicking::panic_display
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\core\src\panicking.rs:259
+  17:     0x7ff894b64175 - core::option::expect_failed
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\core\src\option.rs:2184
+  18:     0x7ff89076ca3c - rustc_metadata[c5879540f554b907]::rmeta::encoder::encode_metadata
+  19:     0x7ff8907664ae - rustc_metadata[c5879540f554b907]::fs::encode_and_write_metadata
+  20:     0x7ff88e06005f - <rustc_interface[c34040fd37fdc3ac]::queries::Linker>::codegen_and_build_linker
+  21:     0x7ff88e009fa4 - std[ed8647ae9b5e9977]::sys::backtrace::__rust_begin_short_backtrace::<std[ed8647ae9b5e9977]:
+:thread::lifecycle::spawn_unchecked<ctrlc[9ab0c9a32de32a45]::set_handler_inner<rustc_driver_impl[b459975a388a7b5f]::ins
+tall_ctrlc_handler::{closure#0}>::{closure#0}, ()>::{closure#1}::{closure#0}::{closure#0}, ()>
+  22:     0x7ff88e002d6f - RINvNtNtCskokVnfo5lqt_3std3sys9backtrace28___rust_begin_short_backtraceNCNCINvNtCsgLjCqbrhyo
+a_15rustc_interface4util26run_in_thread_with_globalsNCINvB1e_31run_in_thread_pool_with_globalsNCINvNtB1g_9interface12ru
+n_compileruNCNvCsftZUKOb1pxj_17rustc_driver_i
+  23:     0x7ff88e010859 - std[ed8647ae9b5e9977]::sys::backtrace::__rust_begin_short_backtrace::<std[ed8647ae9b5e9977]:
+:thread::lifecycle::spawn_unchecked<ctrlc[9ab0c9a32de32a45]::set_handler_inner<rustc_driver_impl[b459975a388a7b5f]::ins
+tall_ctrlc_handler::{closure#0}>::{closure#0}, ()>::{closure#1}::{closure#0}::{closure#0}, ()>
+  24:     0x7ff890a6fa28 - std::sys::thread::windows::impl$0::new::thread_start
+                               at /rustc/254b59607d4417e9dffbc307138ae5c86280fe4c/library\std\src\sys\thread\windows.rs
+:59
+  25:     0x7ff92e727374 - BaseThreadInitThunk
+  26:     0x7ff92f25cc91 - RtlUserThreadStart
+
+error: the compiler unexpectedly panicked. this is a bug.
+
+note: we would appreciate a bug report: https://github.com/rust-lang/rust/issues/new?labels=C-bug%2C+I-ICE%2C+T-compile
+r&template=ice.md
+
+note: rustc 1.93.0 (254b59607 2026-01-19) running on x86_64-pc-windows-msvc
+
+note: compiler flags: --crate-type staticlib --crate-type cdylib --crate-type rlib -C embed-bitcode=no -C debuginfo=2 -
+C incremental=[REDACTED]
+
+note: some of the compiler flags provided by cargo are hidden
+
+query stack during panic:
+end of query stack
+warning: `tauri-prompt-card` (lib) generated 1 warning
+error: could not compile `tauri-prompt-card` (lib); 1 warning emitted
+
+Caused by:
+  process didn't exit successfully: `C:\Users\Marisa3\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --
+crate-name app_lib --edition=2021 src\lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incom
+pat --crate-type staticlib --crate-type cdylib --crate-type rlib --emit=dep-info,link -C embed-bitcode=no -C debuginfo=
+2 --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values())" -C metadata=f5436120a98d7d43 --out-dir C:\dev\sd1\t
+auri-prompt-card\src-tauri\target\x86_64-pc-windows-msvc\debug\deps --target x86_64-pc-windows-msvc -C incremental=C:\d
+ev\sd1\tauri-prompt-card\src-tauri\target\x86_64-pc-windows-msvc\debug\incremental -L dependency=C:\dev\sd1\tauri-promp
+t-card\src-tauri\target\x86_64-pc-windows-msvc\debug\deps -L dependency=C:\dev\sd1\tauri-prompt-card\src-tauri\target\d
+ebug\deps --extern serde=C:\dev\sd1\tauri-prompt-card\src-tauri\target\x86_64-pc-windows-msvc\debug\deps\libserde-cad8a
+5d105877bf2.rlib --extern serde_json=C:\dev\sd1\tauri-prompt-card\src-tauri\target\x86_64-pc-windows-msvc\debug\deps\li
+bserde_json-f4763902b832e945.rlib --extern tauri=C:\dev\sd1\tauri-prompt-card\src-tauri\target\x86_64-pc-windows-msvc\d
+ebug\deps\libtauri-e6d0c532d88a6691.rlib --extern tiny_http=C:\dev\sd1\tauri-prompt-card\src-tauri\target\x86_64-pc-win
+dows-msvc\debug\deps\libtiny_http-32f646f1e220e714.rlib -L native=C:\dev\sd1\tauri-prompt-card\src-tauri\target\x86_64-
+pc-windows-msvc\debug\build\webview2-com-sys-1d00fa701aa7d576\out\x64 -L native=C:\Users\Marisa3\.cargo\registry\src\rs
+proxy.cn-e3de039b2554c837\windows_x86_64_msvc-0.52.3\lib -L native=C:\Users\Marisa3\.cargo\registry\src\rsproxy.cn-e3de
+039b2554c837\windows_x86_64_msvc-0.48.5\lib --cfg desktop --cfg dev` (exit code: 101)

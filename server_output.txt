@@ -1,0 +1,59 @@
+Data directory: "C:\\dev\\sd1\\tauri-prompt-card\\src-tauri\\target\\x86_64-pc-windows-msvc\\release\\data"
+HTTP server listening on http://0.0.0.0:4174
+Serving files from: "C:\\dev\\sd1\\tauri-prompt-card\\dist"
+Request #1 received
+Request received:
+  Method: GET
+  URL: '/api/character_cards', Length: 20, Bytes: [2f 61 70 69 2f 63 68 61 72 61 63 74 65 72 5f 63 61 72 64 73 ], Chars: [/[47] a[97] p[112] i[105] /[47] c[99] h[104] a[97] r[114] a[97] c[99] t[116] e[101] r[114] _[95] c[99] a[97] r[114] d[100] s[115] ]
+  Starts with /api/: true
+
+Detected API request
+Request #2 received
+Request received:
+  Method: GET
+  URL: '/', Length: 1, Bytes: [2f ], Chars: [/[47] ]
+  Starts with /api/: false
+
+Serving static file: /
+Request #3 received
+Request received:
+  Method: GET
+  URL: '/api/tag_library', Length: 16, Bytes: [2f 61 70 69 2f 74 61 67 5f 6c 69 62 72 61 72 79 ], Chars: [/[47] a[97] p[112] i[105] /[47] t[116] a[97] g[103] _[95] l[108] i[105] b[98] r[114] a[97] r[114] y[121] ]
+  Starts with /api/: true
+
+Detected API request
+Request #4 received
+Request received:
+  Method: GET
+  URL: '/favicon.ico', Length: 12, Bytes: [2f 66 61 76 69 63 6f 6e 2e 69 63 6f ], Chars: [/[47] f[102] a[97] v[118] i[105] c[99] o[111] n[110] .[46] i[105] c[99] o[111] ]
+  Starts with /api/: false
+
+Serving static file: /favicon.ico
+Request #5 received
+Request received:
+  Method: GET
+  URL: '/api/tags', Length: 9, Bytes: [2f 61 70 69 2f 74 61 67 73 ], Chars: [/[47] a[97] p[112] i[105] /[47] t[116] a[97] g[103] s[115] ]
+  Starts with /api/: true
+
+Detected API request
+Request #6 received
+Request received:
+  Method: GET
+  URL: '/api/character_cards', Length: 20, Bytes: [2f 61 70 69 2f 63 68 61 72 61 63 74 65 72 5f 63 61 72 64 73 ], Chars: [/[47] a[97] p[112] i[105] /[47] c[99] h[104] a[97] r[114] a[97] c[99] t[116] e[101] r[114] _[95] c[99] a[97] r[114] d[100] s[115] ]
+  Starts with /api/: true
+
+Detected API request
+Request #7 received
+Request received:
+  Method: POST
+  URL: '/api/tag_library', Length: 16, Bytes: [2f 61 70 69 2f 74 61 67 5f 6c 69 62 72 61 72 79 ], Chars: [/[47] a[97] p[112] i[105] /[47] t[116] a[97] g[103] _[95] l[108] i[105] b[98] r[114] a[97] r[114] y[121] ]
+  Starts with /api/: true
+
+Detected API request
+Request #8 received
+Request received:
+  Method: POST
+  URL: '/api/tags', Length: 9, Bytes: [2f 61 70 69 2f 74 61 67 73 ], Chars: [/[47] a[97] p[112] i[105] /[47] t[116] a[97] g[103] s[115] ]
+  Starts with /api/: true
+
+Detected API request
