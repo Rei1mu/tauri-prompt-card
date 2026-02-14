@@ -38,31 +38,13 @@ fn start_http_server(data_dir: std::path::PathBuf) {
       }
     };
     
-    let mut dist_dir = exe_dir.join("_up_").join("dist");
-    
-    if !dist_dir.exists() {
-      dist_dir = exe_dir.join("dist");
-      
-      if !dist_dir.exists() {
-        let mut current = exe_dir.to_path_buf();
-        for _ in 0..5 {
-          if let Some(parent) = current.parent() {
-            current = parent.to_path_buf();
-            let test_dist = current.join("dist");
-            if test_dist.exists() {
-              dist_dir = test_dist;
-              break;
-            }
-          }
-        }
-      }
-    }
+    let dist_dir = exe_dir.join("_up_").join("dist");
     
     if dist_dir.exists() {
       eprintln!("Using dist directory: {:?}", dist_dir);
       serve_http_server(&dist_dir, data_dir);
     } else {
-      eprintln!("Warning: dist directory not found");
+      eprintln!("Warning: _up_/dist directory not found: {:?}", dist_dir);
       eprintln!("HTTP server will not be started");
     }
   });
@@ -254,15 +236,27 @@ fn handle_api_request(mut request: tiny_http::Request, url: &str, method: &str, 
             json_response("[]")
           }
         } else if method == "POST" {
+          eprintln!("Processing POST request for character_cards");
           match read_request_body(&mut request) {
             Ok(content) => {
+              eprintln!("Request body received, length: {}", content.len());
               let file_path = data_dir.join("character_cards.json");
+              eprintln!("Writing to file: {:?}", file_path);
               match std::fs::write(&file_path, content) {
-                Ok(_) => json_response(r#"{"success":true}"#),
-                Err(_) => json_error("Failed to write file")
+                Ok(_) => {
+                  eprintln!("File written successfully");
+                  json_response(r#"{"success":true}"#)
+                },
+                Err(e) => {
+                  eprintln!("Failed to write file: {}", e);
+                  json_error("Failed to write file")
+                }
               }
             }
-            Err(_) => json_error("Failed to read request body")
+            Err(e) => {
+              eprintln!("Failed to read request body: {}", e);
+              json_error("Failed to read request body")
+            }
           }
         } else {
           json_error("Method not allowed")
@@ -281,15 +275,27 @@ fn handle_api_request(mut request: tiny_http::Request, url: &str, method: &str, 
             json_response("[]")
           }
         } else if method == "POST" {
+          eprintln!("Processing POST request for categories");
           match read_request_body(&mut request) {
             Ok(content) => {
+              eprintln!("Request body received, length: {}", content.len());
               let file_path = data_dir.join("categories.json");
+              eprintln!("Writing to file: {:?}", file_path);
               match std::fs::write(&file_path, content) {
-                Ok(_) => json_response(r#"{"success":true}"#),
-                Err(_) => json_error("Failed to write file")
+                Ok(_) => {
+                  eprintln!("File written successfully");
+                  json_response(r#"{"success":true}"#)
+                },
+                Err(e) => {
+                  eprintln!("Failed to write file: {}", e);
+                  json_error("Failed to write file")
+                }
               }
             }
-            Err(_) => json_error("Failed to read request body")
+            Err(e) => {
+              eprintln!("Failed to read request body: {}", e);
+              json_error("Failed to read request body")
+            }
           }
         } else {
           json_error("Method not allowed")
@@ -316,15 +322,27 @@ fn handle_api_request(mut request: tiny_http::Request, url: &str, method: &str, 
             json_response(r#"{"person":[],"nonPerson":[],"character":[],"lora":[],"action":[]}"#)
           }
         } else if method == "POST" {
+          eprintln!("Processing POST request for tags");
           match read_request_body(&mut request) {
             Ok(content) => {
+              eprintln!("Request body received, length: {}", content.len());
               let file_path = data_dir.join("tags.json");
+              eprintln!("Writing to file: {:?}", file_path);
               match std::fs::write(&file_path, content) {
-                Ok(_) => json_response(r#"{"success":true}"#),
-                Err(_) => json_error("Failed to write file")
+                Ok(_) => {
+                  eprintln!("File written successfully");
+                  json_response(r#"{"success":true}"#)
+                },
+                Err(e) => {
+                  eprintln!("Failed to write file: {}", e);
+                  json_error("Failed to write file")
+                }
               }
             }
-            Err(_) => json_error("Failed to read request body")
+            Err(e) => {
+              eprintln!("Failed to read request body: {}", e);
+              json_error("Failed to read request body")
+            }
           }
         } else {
           json_error("Method not allowed")
@@ -426,6 +444,17 @@ fn get_mime_type(path: &str) -> String {
 }
 
 fn get_data_dir() -> std::path::PathBuf {
+  #[cfg(windows)]
+  {
+    if let Ok(app_data) = std::env::var("APPDATA") {
+      let data_dir = std::path::PathBuf::from(app_data).join("tauri-prompt-card");
+      if let Err(e) = std::fs::create_dir_all(&data_dir) {
+        eprintln!("Failed to create data directory: {}", e);
+      }
+      return data_dir;
+    }
+  }
+  
   let exe_path = match std::env::current_exe() {
     Ok(path) => path,
     Err(_) => {
@@ -458,10 +487,8 @@ fn get_data_dir() -> std::path::PathBuf {
     }
   }
   
-  if !data_dir.exists() {
-    if let Err(e) = std::fs::create_dir_all(&data_dir) {
-      eprintln!("Failed to create data directory: {}", e);
-    }
+  if let Err(e) = std::fs::create_dir_all(&data_dir) {
+    eprintln!("Failed to create data directory: {}", e);
   }
   
   println!("Data directory: {:?}", data_dir);
